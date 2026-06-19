@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Soft Space</title>
+<style>
+  :root{
+    --periwinkle:#c3c9f5;
+    --periwinkle-deep:#a6aef0;
+    --matcha:#cfe8c9;
+    --matcha-deep:#aed6a4;
+    --pink:#f7d4e0;
+    --pink-deep:#f0b8cd;
+    --blue:#cfe4f3;
+    --blue-deep:#b3d6ec;
+    --yellow:#fbeeb8;
+    --yellow-deep:#f5e08f;
+    --cream:#fffdf8;
+    --ink:#5b5b6e;
+    --ink-soft:#8989a0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(160deg, var(--periwinkle) 0%, var(--blue) 35%, var(--matcha) 70%, var(--yellow) 100%);
+    background-attachment: fixed;
+    min-height:100vh;
+    color: var(--ink);
+    overflow-x:hidden;
+    position:relative;
+  }
+  .blob-bg{
+    position:fixed; border-radius:50%; filter: blur(40px); opacity:0.5; z-index:0; pointer-events:none;
+    animation: float 14s ease-in-out infinite;
+  }
+  .blob1{width:300px; height:300px; background:var(--pink); top:-80px; left:-80px; animation-delay:0s;}
+  .blob2{width:380px; height:380px; background:var(--yellow); bottom:-120px; right:-100px; animation-delay:3s;}
+  .blob3{width:240px; height:240px; background:var(--periwinkle-deep); top:40%; right:10%; animation-delay:6s;}
+  @keyframes float{
+    0%,100%{ transform: translateY(0) translateX(0); }
+    50%{ transform: translateY(-30px) translateX(20px); }
+  }
+  .wrap{ position:relative; z-index:1; max-width:780px; margin:0 auto; padding: 40px 24px 100px; }
+
+  /* Nav dots */
+  .nav{
+    display:flex; justify-content:center; gap:10px; margin-bottom: 30px; flex-wrap:wrap;
+  }
+  .nav button{
+    background: rgba(255,255,255,0.55);
+    border:none; border-radius:20px; padding:9px 18px; font-size:14px; color:var(--ink);
+    cursor:pointer; transition: all .25s ease; backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .nav button:hover, .nav button.active{
+    background: rgba(255,255,255,0.9);
+    transform: translateY(-2px);
+  }
+
+  .card{
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    padding: 36px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 30px rgba(120,120,160,0.12);
+    animation: fadeIn .6s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  h1{ text-align:center; font-size: 30px; font-weight:600; color:var(--ink); margin-bottom:6px; }
+  .sub{ text-align:center; color:var(--ink-soft); font-size:15px; margin-bottom: 28px; }
+  h2{ font-size:20px; font-weight:600; margin-bottom: 14px; display:flex; align-items:center; gap:10px; }
+  p.desc{ color:var(--ink-soft); font-size:15px; line-height:1.6; margin-bottom:18px; }
+
+  /* Mascot */
+  .mascot-wrap{ display:flex; justify-content:center; margin-bottom: 6px; }
+  .mascot{ width:130px; height:130px; position:relative; animation: bob 3.5s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform: translateY(0) rotate(-2deg);} 50%{ transform: translateY(-10px) rotate(2deg);} }
+  .mascot svg{ width:100%; height:100%; }
+  .speech{
+    text-align:center; font-size:14px; color: var(--ink-soft); font-style:italic; margin-bottom:20px; min-height:20px;
+    transition: opacity .4s ease;
+  }
+
+  /* Breathing */
+  .breathe-zone{ display:flex; flex-direction:column; align-items:center; padding: 10px 0 20px; }
+  .breathe-circle{
+    width:160px; height:160px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--periwinkle), var(--blue-deep));
+    box-shadow: 0 10px 40px rgba(150,160,230,0.4);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-size:16px; font-weight:600;
+    transition: transform 4s ease-in-out;
+  }
+  .breathe-circle.in{ transform: scale(1.35); }
+  .breathe-circle.out{ transform: scale(0.85); }
+  .breathe-controls{ margin-top:20px; }
+
+  button.action{
+    background: linear-gradient(135deg, var(--matcha-deep), var(--blue-deep));
+    color: white; border:none; border-radius:18px; padding:12px 24px;
+    font-size:14px; font-weight:600; cursor:pointer; transition: transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 4px 14px rgba(120,160,140,0.3);
+  }
+  button.action:hover{ transform: translateY(-2px); box-shadow:0 6px 18px rgba(120,160,140,0.4); }
+
+  /* Grounding */
+  .ground-step{
+    background: rgba(255,255,255,0.6); border-radius:18px; padding:18px 20px; margin-bottom:12px;
+    font-size:15px; line-height:1.5; cursor:pointer; transition: background .2s ease;
+    border-left: 5px solid var(--periwinkle-deep);
+  }
+  .ground-step.done{ opacity:0.45; text-decoration:line-through; border-left-color: var(--matcha-deep); }
+  .ground-step strong{ color: var(--ink); }
+
+  /* Journal */
+  textarea{
+    width:100%; min-height:140px; border-radius:18px; border:2px solid rgba(180,180,220,0.3);
+    padding:16px; font-size:15px; font-family:inherit; resize:vertical; background: rgba(255,255,255,0.7);
+    color: var(--ink); outline:none; transition: border-color .2s ease;
+  }
+  textarea:focus{ border-color: var(--periwinkle-deep); }
+  .release-row{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;}
+  .privacy-note{ font-size:12.5px; color: var(--ink-soft); }
+  .petals{ position:fixed; inset:0; pointer-events:none; z-index:50; }
+  .petal{
+    position:absolute; width:14px; height:14px; border-radius:50% 0 50% 50%;
+    background: var(--pink-deep); opacity:0.85;
+    animation: riseFade 2.5s ease-out forwards;
+  }
+  @keyframes riseFade{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0.9; }
+    100%{ transform: translateY(-300px) rotate(180deg); opacity:0; }
+  }
+
+  /* Affirmations */
+  .affirm-card{
+    background: linear-gradient(135deg, var(--yellow), var(--pink));
+    border-radius:22px; padding:30px 24px; text-align:center; font-size:18px; font-weight:600;
+    color: var(--ink); min-height:80px; display:flex; align-items:center; justify-content:center;
+    transition: opacity .3s ease;
+  }
+  .affirm-row{ display:flex; justify-content:center; margin-top:18px; }
+
+  /* Coffee */
+  .coffee-options{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+  .coffee-card{
+    background: rgba(255,255,255,0.7); border-radius:20px; padding:24px; text-align:center; width:160px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06); transition: transform .2s ease;
+  }
+  .coffee-card:hover{ transform: translateY(-4px); }
+  .coffee-card .amount{ font-size:24px; font-weight:700; color: var(--ink); margin: 8px 0; }
+  .coffee-card a{
+    display:inline-block; margin-top:10px; background: var(--pink-deep); color:white; text-decoration:none;
+    padding:10px 18px; border-radius:14px; font-size:13px; font-weight:600; transition: background .2s ease;
+  }
+  .coffee-card a:hover{ background: var(--periwinkle-deep); }
+
+  footer{ text-align:center; font-size:13px; color: var(--ink-soft); margin-top: 30px; padding-bottom:20px; }
+
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+
+<div class="blob-bg blob1"></div>
+<div class="blob-bg blob2"></div>
+<div class="blob-bg blob3"></div>
+
+<div class="wrap">
+  <h1 id="mainTitle">🌿 Soft Space</h1>
+  <p class="sub" id="mainSub">A quiet, anonymous place to breathe, release, and feel a little lighter. No sign-up. Nothing saved.</p>
+
+  <div class="mascot-wrap">
+    <div class="mascot" id="mascotSvg">
+      <svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="120" rx="78" ry="62" fill="#cfe8c9"/>
+        <ellipse cx="75" cy="100" rx="14" ry="16" fill="#fff" opacity="0.5"/>
+        <circle cx="78" cy="118" r="7" fill="#5b5b6e"/>
+        <circle cx="122" cy="118" r="7" fill="#5b5b6e"/>
+        <path d="M82 138 Q100 150 118 138" stroke="#5b5b6e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="70" cy="132" r="7" fill="#f7d4e0" opacity="0.7"/>
+        <circle cx="130" cy="132" r="7" fill="#f7d4e0" opacity="0.7"/>
+        <path d="M100 60 Q95 40 100 30" stroke="#aed6a4" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="92" cy="32" rx="9" ry="14" fill="#aed6a4" transform="rotate(-25 92 32)"/>
+        <ellipse cx="108" cy="30" rx="9" ry="14" fill="#cfe8c9" transform="rotate(20 108 30)"/>
+      </svg>
+    </div>
+  </div>
+  <p class="speech" id="speechLine">hi friend. I'm Sprout. take your time here 🌱</p>
+
+  <div class="nav">
+    <button class="navbtn active" data-target="breathe" id="navBreathe">Breathe</button>
+    <button class="navbtn" data-target="ground" id="navGround">Ground</button>
+    <button class="navbtn" data-target="journal" id="navJournal">Let it out</button>
+    <button class="navbtn" data-target="affirm" id="navAffirm">Comfort</button>
+    <button class="navbtn" data-target="support" id="navSupport">Support</button>
+  </div>
+
+  <div class="lang-row" style="display:flex; justify-content:center; gap:8px; margin-bottom:10px;">
+    <button class="langbtn active" data-lang="en" id="langEn" style="background:rgba(255,255,255,0.6); border:none; border-radius:14px; padding:6px 16px; font-size:13px; cursor:pointer;">English</button>
+    <button class="langbtn" data-lang="ar" id="langAr" style="background:rgba(255,255,255,0.6); border:none; border-radius:14px; padding:6px 16px; font-size:13px; cursor:pointer;">العربية</button>
+  </div>
+
+  <!-- Breathing -->
+  <div class="card section" id="breathe">
+    <h2 id="breatheTitle">🫧 Breathe with Sprout</h2>
+    <p class="desc" id="breatheDesc">Follow the circle. In as it grows, out as it settles. No rush — just a few rounds.</p>
+    <div class="breathe-zone">
+      <div class="breathe-circle" id="breatheCircle">breathe</div>
+      <div class="breathe-controls">
+        <button class="action" id="breatheBtn">Start breathing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grounding -->
+  <div class="card section hidden" id="ground">
+    <h2 id="groundTitle">🌤️ Ground yourself — 5,4,3,2,1</h2>
+    <p class="desc" id="groundDesc">Tap each one as you notice it. There's no right answer, just notice.</p>
+    <div class="ground-step" data-step="1" id="gs1">🔵 Name <strong>5 things</strong> you can see around you</div>
+    <div class="ground-step" data-step="2" id="gs2">🟢 Name <strong>4 things</strong> you can touch or feel</div>
+    <div class="ground-step" data-step="3" id="gs3">🟣 Name <strong>3 things</strong> you can hear</div>
+    <div class="ground-step" data-step="4" id="gs4">🟡 Name <strong>2 things</strong> you can smell</div>
+    <div class="ground-step" data-step="5" id="gs5">🩷 Name <strong>1 thing</strong> you can taste, or are grateful for</div>
+  </div>
+
+  <!-- Journal -->
+  <div class="card section hidden" id="journal">
+    <h2 id="journalTitle">📝 Let it out</h2>
+    <p class="desc" id="journalDesc">Type whatever's on your mind. When you're ready, release it — nothing is saved or sent anywhere.</p>
+    <textarea id="journalText" placeholder="It's safe here. Say whatever you need to say..."></textarea>
+    <div class="release-row">
+      <span class="privacy-note" id="privacyNote">🔒 100% private — never stored, never leaves this page</span>
+      <button class="action" id="releaseBtn">Release it 🌬️</button>
+    </div>
+  </div>
+
+  <!-- Affirmations -->
+  <div class="card section hidden" id="affirm">
+    <h2 id="affirmTitle">💛 A little comfort</h2>
+    <div class="affirm-card" id="affirmText">You are allowed to rest. You don't have to earn it.</div>
+    <div class="affirm-row">
+      <button class="action" id="newAffirmBtn">Another one, please 🌼</button>
+    </div>
+  </div>
+
+  <!-- Support -->
+  <div class="card section hidden" id="support">
+    <h2 id="supportTitle">☕ Support Soft Space</h2>
+    <p class="desc" id="supportDesc">This little corner is free for anyone who needs it. If it helped you and you'd like to keep it growing, you can leave a small contribution — completely optional, always anonymous.</p>
+    <div class="coffee-options">
+      <div class="coffee-card">
+        <div id="coffeeSmallLabel">☕ A small coffee</div>
+        <div class="amount">$3</div>
+        <a href="#" id="link3">Buy me a coffee</a>
+      </div>
+      <div class="coffee-card">
+        <div id="coffeeWarmLabel">🌱 A warm coffee</div>
+        <div class="amount">10 QR</div>
+        <a href="#" id="link10">Buy me a coffee</a>
+      </div>
+    </div>
+    <p class="privacy-note" id="replaceNote" style="text-align:center; margin-top:16px;">Replace these links with your own Buy Me a Coffee / payment link before publishing 💛</p>
+  </div>
+
+  <footer id="footerNote">made with care, for anyone who needs a soft place to land 🌿</footer>
+</div>
+
+<div class="petals" id="petalLayer"></div>
+
+<script>
+  // Language dictionary
+  const dict = {
+    en: {
+      title: "🌿 Soft Space",
+      sub: "A quiet, anonymous place to breathe, release, and feel a little lighter. No sign-up. Nothing saved.",
+      navBreathe: "Breathe", navGround: "Ground", navJournal: "Let it out", navAffirm: "Comfort", navSupport: "Support",
+      breatheTitle: "🫧 Breathe with Sprout",
+      breatheDesc: "Follow the circle. In as it grows, out as it settles. No rush — just a few rounds.",
+      breatheStart: "Start breathing", breatheStop: "Stop", breatheIn: "breathe in", breatheOut: "breathe out", breatheIdle: "breathe",
+      groundTitle: "🌤️ Ground yourself — 5,4,3,2,1",
+      groundDesc: "Tap each one as you notice it. There's no right answer, just notice.",
+      gs1: "🔵 Name <strong>5 things</strong> you can see around you",
+      gs2: "🟢 Name <strong>4 things</strong> you can touch or feel",
+      gs3: "🟣 Name <strong>3 things</strong> you can hear",
+      gs4: "🟡 Name <strong>2 things</strong> you can smell",
+      gs5: "🩷 Name <strong>1 thing</strong> you can taste, or are grateful for",
+      journalTitle: "📝 Let it out",
+      journalDesc: "Type whatever's on your mind. When you're ready, release it — nothing is saved or sent anywhere.",
+      journalPlaceholder: "It's safe here. Say whatever you need to say...",
+      privacyNote: "🔒 100% private — never stored, never leaves this page",
+      releaseBtn: "Release it 🌬️",
+      affirmTitle: "💛 A little comfort",
+      newAffirmBtn: "Another one, please 🌼",
+      supportTitle: "☕ Support Soft Space",
+      supportDesc: "This little corner is free for anyone who needs it. If it helped you and you'd like to keep it growing, you can leave a small contribution — completely optional, always anonymous.",
+      coffeeSmallLabel: "☕ A small coffee",
+      coffeeWarmLabel: "🌱 A warm coffee",
+      buyCoffee: "Buy me a coffee",
+      replaceNote: "Replace these links with your own Buy Me a Coffee / payment link before publishing 💛",
+      footerNote: "made with care, for anyone who needs a soft place to land 🌿",
+      mascotGreeting: "hi friend. I'm Sprout. take your time here 🌱",
+      speeches: {
+        breathe: "let's breathe together, slow and easy 🫧",
+        ground: "just notice what's around you, gently 🌤️",
+        journal: "say it all, I'm just here listening 📝",
+        affirm: "you're doing better than you think 💛",
+        support: "thank you for thinking of this little space 🌱"
+      },
+      affirmations: [
+        "You are allowed to rest. You don't have to earn it.",
+        "This feeling is temporary, even when it doesn't feel that way.",
+        "You've survived hard days before. You're stronger than you know.",
+        "It's okay to not be okay right now.",
+        "You don't have to carry everything today.",
+        "Small steps still count as progress.",
+        "You are worthy of softness, especially from yourself.",
+        "Breathing through this moment is enough.",
+        "You are not behind. You are exactly where you are.",
+        "Asking for help is a strength, not a weakness.",
+        "You are doing the best you can with what you have right now.",
+        "It's okay to take up space and feel what you feel.",
+        "You don't have to be productive to be worthy.",
+        "This hard moment does not define your whole story.",
+        "You are allowed to set boundaries without explaining yourself.",
+        "Healing isn't a straight line, and that's okay.",
+        "You are not a burden. You are a person having a hard time.",
+        "Rest is not a reward — it's a need.",
+        "You can be a work in progress and still be enough.",
+        "Your feelings are valid, even if no one else understands them.",
+        "You made it through today. That counts.",
+        "You are loved, even on days you can't feel it.",
+        "It's okay to ask for a softer pace.",
+        "You don't have to fix everything right now.",
+        "You are allowed to outgrow things that once felt safe.",
+        "Even the smallest breath counts as self-care.",
+        "You are not alone in feeling this way.",
+        "Your worth isn't measured by your output.",
+        "It's okay to grieve what you needed but didn't get.",
+        "You are growing, even when you can't see it — like Sprout."
+      ]
+    },
+    ar: {
+      title: "🌿 مساحة هادئة",
+      sub: "مكان هادئ ومجهول للتنفس والتفريغ والشعور بخفة أكبر. بدون تسجيل. لا يتم حفظ أي شيء.",
+      navBreathe: "تنفّس", navGround: "تأريض", navJournal: "فرّغ ما بداخلك", navAffirm: "كلمات مريحة", navSupport: "دعم",
+      breatheTitle: "🫧 تنفّس مع سبروت",
+      breatheDesc: "تابع الدائرة. استنشق عندما تكبر، وازفر عندما تهدأ. لا داعي للعجلة — فقط بضع جولات.",
+      breatheStart: "ابدأ التنفس", breatheStop: "إيقاف", breatheIn: "شهيق", breatheOut: "زفير", breatheIdle: "تنفّس",
+      groundTitle: "🌤️ تأريض النفس — ٥،٤،٣،٢،١",
+      groundDesc: "اضغط على كل عنصر عند ملاحظته. لا توجد إجابة صحيحة، فقط انتبه.",
+      gs1: "🔵 اذكر <strong>٥ أشياء</strong> تراها حولك",
+      gs2: "🟢 اذكر <strong>٤ أشياء</strong> يمكنك لمسها أو الشعور بها",
+      gs3: "🟣 اذكر <strong>٣ أشياء</strong> تسمعها",
+      gs4: "🟡 اذكر <strong>شيئين</strong> يمكنك شمّهما",
+      gs5: "🩷 اذكر <strong>شيئًا واحدًا</strong> تتذوقه، أو تشعر بالامتنان له",
+      journalTitle: "📝 فرّغ ما بداخلك",
+      journalDesc: "اكتب ما يدور في ذهنك. وعندما تكون جاهزًا، حرره — لا يتم حفظ أو إرسال أي شيء.",
+      journalPlaceholder: "أنت بأمان هنا. قل ما تحتاج أن تقوله...",
+      privacyNote: "🔒 خاص بنسبة ١٠٠٪ — لا يُحفظ ولا يغادر هذه الصفحة أبدًا",
+      releaseBtn: "حرّره 🌬️",
+      affirmTitle: "💛 قليل من الراحة",
+      newAffirmBtn: "كلمة أخرى من فضلك 🌼",
+      supportTitle: "☕ دعم مساحة هادئة",
+      supportDesc: "هذا الركن الصغير مجاني لكل من يحتاجه. إذا ساعدك وتريد أن تساهم في استمراره، يمكنك ترك مساهمة صغيرة — اختيارية تمامًا ومجهولة دائمًا.",
+      coffeeSmallLabel: "☕ قهوة صغيرة",
+      coffeeWarmLabel: "🌱 قهوة دافئة",
+      buyCoffee: "اشترِ لي قهوة",
+      replaceNote: "استبدل هذه الروابط برابط Buy Me a Coffee الخاص بك قبل النشر 💛",
+      footerNote: "صُنع بعناية، لكل من يحتاج مكانًا هادئًا للهبوط فيه 🌿",
+      mascotGreeting: "أهلًا يا صديقي. أنا سبروت. خذ وقتك هنا 🌱",
+      speeches: {
+        breathe: "لنتنفس معًا، بهدوء وبطء 🫧",
+        ground: "فقط انتبه لما حولك، بلطف 🌤️",
+        journal: "قل كل ما تريد، أنا هنا أستمع فقط 📝",
+        affirm: "أنت أفضل مما تظن 💛",
+        support: "شكرًا لتفكيرك في هذه المساحة الصغيرة 🌱"
+      },
+      affirmations: [
+        "يحق لك أن ترتاح. لا يجب أن تستحق ذلك لتحصل عليه.",
+        "هذا الشعور مؤقت، حتى لو لم يبدو كذلك الآن.",
+        "نجوت من أيام صعبة من قبل. أنت أقوى مما تعتقد.",
+        "لا بأس أن لا تكون بخير الآن.",
+        "لست مضطرًا لحمل كل شيء اليوم.",
+        "الخطوات الصغيرة تُعد تقدمًا أيضًا.",
+        "أنت تستحق اللطف، خصوصًا من نفسك.",
+        "أن تتنفس خلال هذه اللحظة يكفي.",
+        "أنت لست متأخرًا. أنت بالضبط حيث يجب أن تكون.",
+        "طلب المساعدة قوة، لا ضعف.",
+        "أنت تبذل قصارى جهدك بما تملكه الآن.",
+        "يحق لك أن تأخذ مساحتك وتشعر بما تشعر به.",
+        "لا يجب أن تكون منتجًا لتكون ذا قيمة.",
+        "هذه اللحظة الصعبة لا تُعرّف قصتك كاملة.",
+        "يحق لك أن تضع حدودًا دون أن تشرح نفسك.",
+        "الشفاء ليس خطًا مستقيمًا، ولا بأس بذلك.",
+        "أنت لست عبئًا. أنت إنسان يمر بوقت عصيب.",
+        "الراحة ليست مكافأة — إنها حاجة.",
+        "يمكنك أن تكون في طور التطور وتكون كافيًا في نفس الوقت.",
+        "مشاعرك صحيحة، حتى لو لم يفهمها أحد آخر.",
+        "لقد تجاوزت هذا اليوم. هذا يُحسب.",
+        "أنت محبوب، حتى في الأيام التي لا تشعر بذلك.",
+        "لا بأس أن تطلب وتيرة أهدأ.",
+        "لا يجب أن تحل كل شيء الآن.",
+        "يحق لك أن تتجاوز ما كان يشعرك بالأمان سابقًا.",
+        "حتى أصغر نفس يُعد عناية بالنفس.",
+        "أنت لست وحيدًا في هذا الشعور.",
+        "قيمتك لا تُقاس بإنتاجيتك.",
+        "لا بأس أن تحزن على ما كنت تحتاجه ولم تحصل عليه.",
+        "أنت تنمو، حتى عندما لا تستطيع رؤية ذلك — مثل سبروت."
+      ]
+    }
+  };
+
+  let currentLang = 'en';
+  let currentSection = 'breathe';
+
+  function applyLang(lang){
+    currentLang = lang;
+    const d = dict[lang];
+    document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('mainTitle').textContent = d.title;
+    document.getElementById('mainSub').textContent = d.sub;
+    document.getElementById('navBreathe').textContent = d.navBreathe;
+    document.getElementById('navGround').textContent = d.navGround;
+    document.getElementById('navJournal').textContent = d.navJournal;
+    document.getElementById('navAffirm').textContent = d.navAffirm;
+    document.getElementById('navSupport').textContent = d.navSupport;
+    document.getElementById('breatheTitle').textContent = d.breatheTitle;
+    document.getElementById('breatheDesc').textContent = d.breatheDesc;
+    document.getElementById('groundTitle').textContent = d.groundTitle;
+    document.getElementById('groundDesc').textContent = d.groundDesc;
+    document.getElementById('gs1').innerHTML = d.gs1;
+    document.getElementById('gs2').innerHTML = d.gs2;
+    document.getElementById('gs3').innerHTML = d.gs3;
+    document.getElementById('gs4').innerHTML = d.gs4;
+    document.getElementById('gs5').innerHTML = d.gs5;
+    document.getElementById('journalTitle').textContent = d.journalTitle;
+    document.getElementById('journalDesc').textContent = d.journalDesc;
+    document.getElementById('journalText').placeholder = d.journalPlaceholder;
+    document.getElementById('privacyNote').textContent = d.privacyNote;
+    document.getElementById('releaseBtn').textContent = d.releaseBtn;
+    document.getElementById('affirmTitle').textContent = d.affirmTitle;
+    document.getElementById('newAffirmBtn').textContent = d.newAffirmBtn;
+    document.getElementById('supportTitle').textContent = d.supportTitle;
+    document.getElementById('supportDesc').textContent = d.supportDesc;
+    document.getElementById('coffeeSmallLabel').textContent = d.coffeeSmallLabel;
+    document.getElementById('coffeeWarmLabel').textContent = d.coffeeWarmLabel;
+    document.getElementById('link3').textContent = d.buyCoffee;
+    document.getElementById('link10').textContent = d.buyCoffee;
+    document.getElementById('replaceNote').textContent = d.replaceNote;
+    document.getElementById('footerNote').textContent = d.footerNote;
+    document.getElementById('speechLine').textContent = d.speeches[currentSection] || d.mascotGreeting;
+    const btn = document.getElementById('breatheBtn');
+    btn.textContent = breathing ? d.breatheStop : d.breatheStart;
+    document.getElementById('affirmText').textContent = d.affirmations[0];
+  }
+
+  document.querySelectorAll('.langbtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.langbtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      applyLang(btn.dataset.lang);
+    });
+  });
+
+  // Nav
+  const navBtns = document.querySelectorAll('.navbtn');
+  const sections = document.querySelectorAll('.section');
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      navBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      sections.forEach(s=>s.classList.add('hidden'));
+      document.getElementById(btn.dataset.target).classList.remove('hidden');
+      currentSection = btn.dataset.target;
+      setSpeech(currentSection);
+    });
+  });
+
+  function setSpeech(key){
+    const el = document.getElementById('speechLine');
+    el.style.opacity = 0;
+    setTimeout(()=>{ el.textContent = dict[currentLang].speeches[key] || dict[currentLang].mascotGreeting; el.style.opacity=1; }, 200);
+  }
+
+  // Breathing
+  let breathing = false, breathInterval;
+  const circle = document.getElementById('breatheCircle');
+  const breatheBtn = document.getElementById('breatheBtn');
+  breatheBtn.addEventListener('click', ()=>{
+    breathing = !breathing;
+    const d = dict[currentLang];
+    if(breathing){
+      breatheBtn.textContent = d.breatheStop;
+      runBreathCycle();
+    } else {
+      breatheBtn.textContent = d.breatheStart;
+      clearTimeout(breathInterval);
+      circle.className = 'breathe-circle';
+      circle.textContent = d.breatheIdle;
+    }
+  });
+  function runBreathCycle(){
+    if(!breathing) return;
+    const d = dict[currentLang];
+    circle.className = 'breathe-circle in';
+    circle.textContent = d.breatheIn;
+    breathInterval = setTimeout(()=>{
+      if(!breathing) return;
+      circle.className = 'breathe-circle out';
+      circle.textContent = d.breatheOut;
+      breathInterval = setTimeout(runBreathCycle, 4000);
+    }, 4000);
+  }
+
+  // Grounding
+  document.querySelectorAll('.ground-step').forEach(step=>{
+    step.addEventListener('click', ()=> step.classList.toggle('done'));
+  });
+
+  // Journal release
+  document.getElementById('releaseBtn').addEventListener('click', ()=>{
+    const ta = document.getElementById('journalText');
+    if(ta.value.trim().length === 0) return;
+    spawnPetals();
+    ta.value = '';
+  });
+  function spawnPetals(){
+    const layer = document.getElementById('petalLayer');
+    for(let i=0;i<18;i++){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const startX = window.innerWidth/2 + (Math.random()*200-100);
+      p.style.left = startX + 'px';
+      p.style.top = (window.innerHeight - 100) + 'px';
+      p.style.background = ['#f0b8cd','#cfe8c9','#c3c9f5','#fbeeb8'][Math.floor(Math.random()*4)];
+      p.style.animationDelay = (Math.random()*0.3)+'s';
+      layer.appendChild(p);
+      setTimeout(()=>p.remove(), 3000);
+    }
+  }
+
+  // Affirmations
+  document.getElementById('newAffirmBtn').addEventListener('click', ()=>{
+    const el = document.getElementById('affirmText');
+    el.style.opacity = 0;
+    setTimeout(()=>{
+      const list = dict[currentLang].affirmations;
+      const next = list[Math.floor(Math.random()*list.length)];
+      el.textContent = next;
+      el.style.opacity = 1;
+    }, 250);
+  });
+
+  // Coffee links — placeholders, replace with real Buy Me a Coffee links
+  document.getElementById('link3').href = "https://www.buymeacoffee.com/yourname";
+  document.getElementById('link10').href = "https://www.buymeacoffee.com/yourname";
+
+  // init
+  applyLang('en');
+</script>
+
+</body>
+</html>
